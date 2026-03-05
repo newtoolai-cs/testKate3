@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Passive Income Dashboard</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  background:#0a0a0a;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  display:flex;justify-content:center;align-items:center;
+  min-height:100vh;
+  overflow:hidden;
+  color:#fff;
+}
+
+/* ===== Outer background ===== */
+.bg-wallpaper{
+  position:fixed;inset:0;z-index:0;
+  background:linear-gradient(135deg,#0f0c29 0%,#302b63 50%,#24243e 100%);
+}
+
+/* ===== Phone Frame ===== */
+.phone{
+  width:375px;height:812px;
+  background:#000;
+  border-radius:44px;
+  position:relative;z-index:1;
+  overflow:hidden;
+  box-shadow:
+    0 0 0 3px #1a1a1a,
+    0 0 0 6px #0d0d0d,
+    0 25px 80px rgba(0,0,0,.5);
+}
+@media(max-width:400px){
+  .phone{width:100vw;height:100vh;border-radius:0;box-shadow:none}
+}
+
+/* Dynamic Island */
+.dynamic-island{
+  position:absolute;top:10px;left:50%;transform:translateX(-50%);
+  width:120px;height:34px;border-radius:20px;
+  background:#000;z-index:60;
+}
+
+/* Status bar */
+.status-bar{
+  position:absolute;top:0;left:0;right:0;z-index:50;
+  padding:14px 28px 0;
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:12px;font-weight:600;color:#fff;
+}
+.status-icons{display:flex;gap:5px;align-items:center}
+.status-icons svg{width:14px;height:14px;fill:#fff}
+
+/* ===== BRIGHT WALLPAPER ===== */
+.phone-wallpaper{
+  position:absolute;inset:0;
+  background:
+    linear-gradient(160deg,
+      #ff6fd8 0%,#ff9a56 15%,#ffcb57 25%,
+      #a8ff78 35%,#38f9d7 45%,#4facfe 55%,
+      #667eea 65%,#a855f7 75%,#f093fb 85%,
+      #ff6fd8 100%);
+  background-size:400% 400%;
+  animation:wallpaperFlow 12s ease-in-out infinite;
+}
+.phone-wallpaper::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(circle 250px at 25% 20%, rgba(255,255,255,.25) 0%, transparent 60%),
+    radial-gradient(circle 200px at 75% 65%, rgba(255,255,255,.18) 0%, transparent 50%),
+    radial-gradient(circle 150px at 50% 90%, rgba(255,255,255,.12) 0%, transparent 40%);
+}
+.phone-wallpaper::after{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(circle 80px at 20% 80%, rgba(255,200,0,.15) 0%, transparent 50%),
+    radial-gradient(circle 100px at 80% 30%, rgba(0,200,255,.12) 0%, transparent 50%);
+}
+@keyframes wallpaperFlow{
+  0%{background-position:0% 0%}
+  25%{background-position:100% 50%}
+  50%{background-position:50% 100%}
+  75%{background-position:0% 50%}
+  100%{background-position:0% 0%}
+}
+
+/* ===== Lock screen clock ===== */
+.lock-clock{
+  position:absolute;top:58px;left:0;right:0;
+  text-align:center;z-index:10;
+  pointer-events:none;
+}
+.lock-time{
+  font-size:64px;font-weight:700;
+  letter-spacing:-2px;
+  color:#fff;
+  text-shadow:0 2px 20px rgba(0,0,0,.3);
+}
+.lock-date{
+  font-size:14px;font-weight:500;
+  color:rgba(255,255,255,.85);
+  margin-top:-4px;
+  text-shadow:0 1px 8px rgba(0,0,0,.3);
+}
+
+/* ===== Notification area ===== */
+.notif-area{
+  position:absolute;top:175px;left:0;right:0;bottom:80px;
+  overflow-y:auto;
+  padding:0 14px 20px;
+  z-index:10;
+  -webkit-overflow-scrolling:touch;
+}
+.notif-area::-webkit-scrollbar{width:0}
+
+/* ===== Notification card (iOS style) ===== */
+.notif-card{
+  background:rgba(40,40,45,.72);
+  backdrop-filter:blur(40px) saturate(1.4);
+  -webkit-backdrop-filter:blur(40px) saturate(1.4);
+  border-radius:16px;
+  padding:12px 14px;
+  margin-bottom:8px;
+  cursor:pointer;
+  transition:transform .15s, opacity .15s;
+  animation:notifSlideIn .3s cubic-bezier(.2,.8,.3,1) both;
+  border:1px solid rgba(255,255,255,.06);
+}
+.notif-card:hover{transform:scale(1.015)}
+.notif-card:active{transform:scale(.98);opacity:.9}
+
+@keyframes notifSlideIn{
+  from{opacity:0;transform:translateY(-60px) scale(.95)}
+  60%{opacity:1;transform:translateY(4px) scale(1.01)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+/* Card header: icon + app name + time */
+.notif-header{
+  display:flex;align-items:center;gap:7px;
+  margin-bottom:7px;
+}
+.notif-app-icon{
+  width:20px;height:20px;border-radius:5px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  font-size:11px;
+}
+.notif-app-name{
+  font-size:11px;font-weight:600;
+  color:rgba(255,255,255,.5);
+  flex:1;
+}
+.notif-time{
+  font-size:10px;color:rgba(255,255,255,.35);
+}
+
+/* Card body */
+.notif-body{
+  display:flex;align-items:center;gap:11px;
+}
+.notif-thumb{
+  width:38px;height:38px;border-radius:10px;
+  flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;
+}
+.notif-text{flex:1;min-width:0}
+.notif-title{
+  font-size:14px;font-weight:700;color:#fff;
+  line-height:1.25;
+  display:flex;align-items:center;gap:6px;
+}
+.notif-desc{
+  font-size:12px;color:rgba(255,255,255,.5);
+  margin-top:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.notif-amount{
+  font-size:14px;font-weight:700;color:#fff;
+  text-align:right;flex-shrink:0;
+  filter:blur(4px);
+  user-select:none;
+}
+
+/* Status badge */
+.notif-badge{
+  font-size:9px;font-weight:700;
+  padding:2px 6px;border-radius:4px;
+  text-transform:uppercase;
+  display:inline-block;
+}
+.badge-paid{background:rgba(52,211,153,.2);color:#34d399}
+.badge-pending{background:rgba(251,191,36,.2);color:#fbbf24}
+.badge-refund{background:rgba(248,113,113,.2);color:#f87171}
+
+/* ===== Grouped notification header ===== */
+.notif-group-header{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 4px 6px;
+}
+.notif-group-icon{
+  width:24px;height:24px;border-radius:7px;
+  background:linear-gradient(135deg,#8b5cf6,#6366f1);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.notif-group-icon svg{width:13px;height:13px;fill:#fff}
+.notif-group-title{
+  font-size:13px;font-weight:700;color:rgba(255,255,255,.8);
+  flex:1;
+  text-shadow:0 1px 6px rgba(0,0,0,.3);
+}
+.notif-group-count{
+  font-size:11px;color:rgba(255,255,255,.4);
+  background:rgba(255,255,255,.08);
+  padding:2px 8px;border-radius:8px;
+}
+
+/* ===== Bottom bar (home indicator) ===== */
+.bottom-area{
+  position:absolute;bottom:0;left:0;right:0;
+  height:80px;z-index:10;
+  display:flex;align-items:flex-end;justify-content:center;
+  padding-bottom:8px;
+  background:linear-gradient(transparent, rgba(0,0,0,.15));
+  pointer-events:none;
+}
+.home-indicator{
+  width:134px;height:4px;border-radius:2px;
+  background:rgba(255,255,255,.35);
+}
+
+/* ===== Flashlight & Camera icons ===== */
+.lock-buttons{
+  position:absolute;bottom:20px;left:0;right:0;
+  display:flex;justify-content:space-between;
+  padding:0 40px;z-index:10;
+  pointer-events:none;
+}
+.lock-btn{
+  width:44px;height:44px;border-radius:50%;
+  background:rgba(40,40,45,.6);
+  backdrop-filter:blur(10px);
+  display:flex;align-items:center;justify-content:center;
+}
+.lock-btn svg{width:20px;height:20px;fill:rgba(255,255,255,.8)}
+
+/* ===== Ripple ===== */
+.ripple{
+  position:absolute;
+  width:40px;height:40px;border-radius:50%;
+  background:rgba(255,255,255,.2);
+  transform:scale(0);
+  animation:rippleAnim .4s ease-out forwards;
+  pointer-events:none;z-index:200;
+}
+@keyframes rippleAnim{to{transform:scale(3);opacity:0}}
+</style>
+</head>
+<body>
+
+<div class="bg-wallpaper"></div>
+
+<div class="phone" id="phone">
+  <div class="dynamic-island"></div>
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span>12:30</span>
+    <div class="status-icons">
+      <svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+    </div>
+  </div>
+
+  <!-- Bright Wallpaper -->
+  <div class="phone-wallpaper"></div>
+
+  <!-- Lock Screen Clock -->
+  <div class="lock-clock">
+    <div class="lock-time" id="lockTime">12:30</div>
+    <div class="lock-date" id="lockDate">Tuesday, March 4</div>
+  </div>
+
+  <!-- Notification Cards -->
+  <div class="notif-area" id="notifArea">
+    <!-- Group header -->
+    <div class="notif-group-header">
+      <div class="notif-group-icon">
+        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+      </div>
+      <div class="notif-group-title">Online Store</div>
+      <div class="notif-group-count" id="notifCount">25 notifications</div>
+    </div>
+    <!-- Cards rendered by JS -->
+    <div id="cardsList"></div>
+  </div>
+
+  <!-- Bottom lock screen buttons -->
+  <div class="lock-buttons">
+    <div class="lock-btn">
+      <svg viewBox="0 0 24 24"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg>
+    </div>
+    <div class="lock-btn">
+      <svg viewBox="0 0 24 24"><path d="M12 15.2l-3.6 2.8 1.4-4.2L6.2 11h4.2L12 6.8l1.6 4.2h4.2l-3.6 2.8 1.4 4.2z"/><circle cx="12" cy="12" r="10" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="1.5"/></svg>
+    </div>
+  </div>
+
+  <div class="bottom-area">
+    <div class="home-indicator"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const cardsList = document.getElementById('cardsList');
+  const phone = document.getElementById('phone');
+
+  // Data
+  const products = ['T-Shirt','Hoodie','Cap','Sneakers','Backpack','Watch','Sunglasses','Jacket','Pants','Shorts','Socks Pack','Belt','Scarf','Gloves','Wallet'];
+  const sources = ['Online Store','Mobile App','Instagram Shop','Direct Link'];
+  const statuses = [
+    {label:'Paid',cls:'badge-paid'},
+    {label:'Paid',cls:'badge-paid'},
+    {label:'Paid',cls:'badge-paid'},
+    {label:'Pending',cls:'badge-pending'},
+    {label:'Refunded',cls:'badge-refund'},
+  ];
+  const thumbColors = [
+    'linear-gradient(135deg,#f093fb,#f5576c)',
+    'linear-gradient(135deg,#4facfe,#00f2fe)',
+    'linear-gradient(135deg,#43e97b,#38f9d7)',
+    'linear-gradient(135deg,#fa709a,#fee140)',
+    'linear-gradient(135deg,#a18cd1,#fbc2eb)',
+    'linear-gradient(135deg,#fda085,#f6d365)',
+    'linear-gradient(135deg,#667eea,#764ba2)',
+    'linear-gradient(135deg,#89f7fe,#66a6ff)',
+  ];
+  const appIcons = [
+    'linear-gradient(135deg,#8b5cf6,#6366f1)',
+    'linear-gradient(135deg,#10b981,#059669)',
+    'linear-gradient(135deg,#f59e0b,#d97706)',
+    'linear-gradient(135deg,#ef4444,#dc2626)',
+  ];
+  const emojis = ['👕','🧥','🧢','👟','🎒','⌚','🕶️','🧤','👖','🩳','🧦','👜','🧣','🧤','👛'];
+
+  function randomAmount(){ return (Math.random()*180+15).toFixed(2); }
+  function randomTimeStr(i){
+    const mins = i * 8 + Math.floor(Math.random()*6);
+    if(mins < 60) return mins+'m ago';
+    const hrs = Math.floor(mins/60);
+    if(hrs < 24) return hrs+'h ago';
+    return Math.floor(hrs/24)+'d ago';
+  }
+
+  // Generate orders
+  const orders = [];
+  let orderNum = 8342;
+  for(let i=0;i<25;i++){
+    const st = statuses[Math.floor(Math.random()*statuses.length)];
+    const pi = Math.floor(Math.random()*products.length);
+    orders.push({
+      num: orderNum - i,
+      product: products[pi],
+      emoji: emojis[pi],
+      source: sources[Math.floor(Math.random()*sources.length)],
+      items: Math.floor(Math.random()*4)+1,
+      status: st,
+      amount: randomAmount(),
+      time: randomTimeStr(i),
+      thumbColor: thumbColors[i % thumbColors.length],
+      appIcon: appIcons[i % appIcons.length],
+    });
+  }
+
+  // Create a card element for an order
+  function createCard(o){
+    const card = document.createElement('div');
+    card.className = 'notif-card';
+    card.innerHTML = `
+      <div class="notif-header">
+        <div class="notif-app-icon" style="background:${o.appIcon}">🛒</div>
+        <div class="notif-app-name">${o.source}</div>
+        <div class="notif-time">${o.time}</div>
+      </div>
+      <div class="notif-body">
+        <div class="notif-thumb" style="background:${o.thumbColor}">${o.emoji}</div>
+        <div class="notif-text">
+          <div class="notif-title">
+            Order #${o.num}
+            <span class="notif-badge ${o.status.cls}">${o.status.label}</span>
+          </div>
+          <div class="notif-desc">${o.items} × ${o.product} · SELF FULFILLMENT</div>
+        </div>
+        <div class="notif-amount">$${o.amount}</div>
+      </div>
+    `;
+    return card;
+  }
+
+  // Add notifications one by one like real phone notifications
+  let addedCount = 0;
+  const countEl = document.getElementById('notifCount');
+  countEl.textContent = '0 notifications';
+
+  function addNextNotification(){
+    if(addedCount >= orders.length) {
+      // All added — start auto-scroll
+      setTimeout(startAutoScroll, 600);
+      return;
+    }
+    const o = orders[addedCount];
+    const card = createCard(o);
+    // Insert at top so newest appears first, pushing others down
+    if(cardsList.firstChild){
+      cardsList.insertBefore(card, cardsList.firstChild);
+    } else {
+      cardsList.appendChild(card);
+    }
+    addedCount++;
+    countEl.textContent = addedCount + ' notification' + (addedCount !== 1 ? 's' : '');
+    // Keep scroll at top while adding so user sees each new one arrive
+    notifArea.scrollTop = 0;
+    // Schedule next notification — fast pace
+    setTimeout(addNextNotification, 350);
+  }
+
+  // Kick off after a short initial delay
+  setTimeout(addNextNotification, 500);
+
+  // Ripple
+  phone.addEventListener('click', function(e){
+    const rect = phone.getBoundingClientRect();
+    const r = document.createElement('div');
+    r.className = 'ripple';
+    r.style.left = (e.clientX - rect.left - 20)+'px';
+    r.style.top = (e.clientY - rect.top - 20)+'px';
+    phone.appendChild(r);
+    setTimeout(()=>r.remove(), 400);
+  });
+
+  // Auto-scroll (starts after all notifications are added)
+  const notifArea = document.getElementById('notifArea');
+  let scrollPos = 0, scrollDir = 1, autoScrolling = false;
+  let userScrolling = false, resumeTimer = null;
+
+  function startAutoScroll(){
+    autoScrolling = true;
+    scrollPos = notifArea.scrollTop;
+    autoScroll();
+  }
+  function autoScroll(){
+    if(!autoScrolling || userScrolling) return;
+    scrollPos += 2 * scrollDir;
+    const max = notifArea.scrollHeight - notifArea.clientHeight;
+    if(scrollPos >= max){ scrollDir = -1; scrollPos = max; }
+    if(scrollPos <= 0){ scrollDir = 1; scrollPos = 0; }
+    notifArea.scrollTop = scrollPos;
+    requestAnimationFrame(autoScroll);
+  }
+
+  // Pause auto-scroll while user scrolls, resume after 3s idle
+  function pauseAutoScroll(){
+    userScrolling = true;
+    clearTimeout(resumeTimer);
+    resumeTimer = setTimeout(()=>{
+      userScrolling = false;
+      scrollPos = notifArea.scrollTop;
+      if(autoScrolling) autoScroll();
+    }, 3000);
+  }
+
+  notifArea.addEventListener('touchstart', pauseAutoScroll, {passive:true});
+  notifArea.addEventListener('mousedown', pauseAutoScroll);
+  notifArea.addEventListener('wheel', pauseAutoScroll, {passive:true});
+
+  // Live clock
+  function updateClock(){
+    const now = new Date();
+    const h = now.getHours().toString().padStart(2,'0');
+    const m = now.getMinutes().toString().padStart(2,'0');
+    document.getElementById('lockTime').textContent = h+':'+m;
+    const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    document.getElementById('lockDate').textContent =
+      days[now.getDay()]+', '+months[now.getMonth()]+' '+now.getDate();
+  }
+  updateClock();
+  setInterval(updateClock, 10000);
+
+})();
+</script>
+</body>
+</html>
